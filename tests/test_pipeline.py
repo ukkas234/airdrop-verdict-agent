@@ -1,0 +1,65 @@
+"""Pipeline wiring tests (no key, no paid calls).
+
+- Config validation: agents.json must declare the free OpenRouter
+  model and the Cortensor Portal secondary profile.
+- Agent construction: Scout/Analyst/Verdict build without error.
+- CLI echo smoke: the real `openminion` CLI runs against an echo
+  config in a temp home (the CLI owns its event loop; calling
+  Agent.run() in-process from a plain script trips a RuntimeError in
+  0.1.24's gateway path, so the CLI is the supported smoke route).
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+from verdict.agents import _agent  # noqa: E402
+
+PROJECT = os.path.join(os.path.dirname(__file__), "..")
+
+
+class TestConfig(unittest.TestCase):
+    def test_agents_json_free_model(self):
+        with open(os.path.join(PROJECT, "agents.json")) as fh:
+            cfg = json.load(fh)
+        model = cfg["providers"]["openrouter"]["model"]
+        self.assertTrue(model.endswith(":free"), model)
+        self.assertIn("cortensor-portal", cfg["providers"])
+        self.assertIn("scout", cfg["agents"])
+        self.assertIn("analyst", cfg["agents"])
+        self.assertIn("verdict", cfg["agents"])
+
+
+class TestConstruction(unittest.TestCase):
+    def test_agents_construct(self):
+        cfg = os.path.join(PROJECT, "agents.json")
+        for agent_id in ("scout", "analyst", "verdict"):
+            agent = _agent("You are a test agent.", [], cfg, agent_id, "smoke-1")
+            self.assertIsNotNone(agent)
+
+
+class TestCliEchoSmoke(unittest.TestCase):
+    def test_openminion_run_echo(self):
+        binary = os.path.join(os.path.dirname(sys.executable), "openminion")
+        with tempfile.TemporaryDirectory() as home:
+            env = dict(os.environ, OPENMINION_HOME=home)
+            init = subprocess.run(
+                [binary, "config", "init", "--provider", "echo"],
+                capture_output=True, text=True, env=env, timeout=60,
+            )
+            self.assertEqual(init.returncode, 0, init.stderr)
+            run = subprocess.run(
+                [binary, "run", "hello"],
+                capture_output=True, text=True, env=env, timeout=60,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("hello", run.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
