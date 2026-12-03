@@ -61,3 +61,46 @@ held ~0.00000104 HYPE (~$0.00007) while approve+swap needed ~$0.02 of
 gas. Lesson: **check the gas token balance before blaming the route** —
 the agent's future `wallet_balance` call should cover the native gas
 token too (follow-up, not yet implemented).
+
+## 7. OpenMinion's freshness verifier only credits tool evidence
+
+Live runs failed with "I couldn't provide a grounded current finance
+answer" — not a model refusal but OpenMinion's own freshness guard
+(`verify_freshness_answer`): a turn whose answer needs live data must
+have tool outputs in that turn, and exact-date answers need a dated
+KEY inside the structured outputs. Two consequences:
+- Tools must return **dicts with a `retrieved_at`/`written_at` key**;
+  the same timestamp buried in a JSON string is invisible to it.
+- **Every agent needs its own tool call in its turn** — the analyst
+  had no tools, so its turn could never pass; it now re-checks
+  `dex_pair` (also honest: the judge verifies the scout's numbers).
+- The guard first lets the agent CONTINUE to gather evidence; the
+  refusal only lands when it still answers without tools.
+
+## 8. Three OpenMinion 0.1.24 live-run gotchas (all fixed 3 Dec)
+
+- `agents.json` must set `default_channel: "console"` per agent, or
+  the gateway denies the turn (`invalid_channel`). The CLI's
+  `config init` sets it; a hand-written config does not.
+- Each agent needs its **own session id** (`-scout`/`-analyst`/
+  `-verdict`); OpenMinion binds a session to one agent.
+- `approval_callback` is called as `(tool_name, args, approval_id)` —
+  a 1-arg form crashes live runs. Unit tests never hit this path.
+- `chat_turn_timeout_seconds` 600 in `agents.json`: the default 90 s
+  kills slow free models mid-turn.
+- VM quirk: httpx chokes on the VM's IPv6 `NO_PROXY` entries
+  (`InvalidURL: Invalid port: ':1]'`) — run live demos with
+  `NO_PROXY=localhost,127.0.0.1`.
+
+## 9. Model choice is a tool-calling choice
+
+- Nemotron 3 Ultra (reasoning) answers finance questions in plain
+  text instead of calling tools → freshness refusal. Scout now uses
+  `google/gemma-4-31b-it:free`.
+- `scaledown/toolcall:free` 400s: it requires a non-empty tools
+  array, but OpenMinion's freshness-classifier calls carry no tools.
+- Free-tier budget is **50 model requests/day per account**
+  (X-RateLimit-Reset = midnight UTC / 07:00 WIB). A full run costs
+  ~10 calls (classifier + decide per turn, plus retries). Live
+  debugging burns it fast — batch fixes, then test once. Top-up
+  ($10 → 1000/day) is the owner's money decision, never automatic.
