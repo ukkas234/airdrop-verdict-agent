@@ -104,3 +104,30 @@ KEY inside the structured outputs. Two consequences:
   ~10 calls (classifier + decide per turn, plus retries). Live
   debugging burns it fast — batch fixes, then test once. Top-up
   ($10 → 1000/day) is the owner's money decision, never automatic.
+
+## 10. Free-provider fallback: SandBase/DeepSeek works, Gemini does not
+
+When OpenRouter's free daily quota (50/day) runs out, the agent has a
+second free backend: DeepSeek V4.1 Flash via SandBase's OpenAI-compatible
+endpoint (`https://api.sandbase.ai/v1`, model
+`deepseek/deepseek-v4.1-flash:free`, $0, 30 req/min Bronze). OpenMinion's
+"openai" provider accepts a `base_url`, and the SandBase credential's
+placement is `bearer_header`, so the vault surrogate swaps in on the
+Bearer token exactly like OpenRouter's. Verified live (HTTP 200) and
+wired as `--profile sandbase` with `*-sandbase` agent profiles.
+
+Gemini was tried and REJECTED for this use: its credential placement is
+`x-goog-api-key`, but Google's `/v1beta/openai/` endpoint demands a
+Bearer `Authorization` header — the surrogate never swaps into Bearer,
+and the endpoint ignores `x-goog-api-key`. Dead end, do not retry.
+
+Two gotchas:
+- The OpenMinion runtime bootstrap builds the DEFAULT agent's provider
+  eagerly, so a sandbase run still needs `OPENROUTER_API_KEY` exported
+  (presence only — no calls go to OpenRouter). Export both keys.
+- Background/proactive sessions run read-only for LLM egress: POSTs to
+  chat-completion endpoints are `policy_denied` there (`proactivity_
+  read_only_preparation`), even for allow-listed hosts. Live demo runs
+  must happen in the main chat, never from a background session.
+  (Git push to GitHub is likewise blocked there — commit locally, push
+  from the main session.)
