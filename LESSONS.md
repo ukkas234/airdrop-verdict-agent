@@ -131,3 +131,33 @@ Two gotchas:
   must happen in the main chat, never from a background session.
   (Git push to GitHub is likewise blocked there — commit locally, push
   from the main session.)
+
+## 11. The task_update / question_quote trap (SandBase live run, 3 Dec)
+
+OpenMinion injects a `task_update` argument into every tool schema on
+an entry turn and instructs the model to include exactly one per
+response. Its validator (`apply_condition_delta`) requires every
+`set_conditions[].question_quote` to EQUAL the pending clarification
+question — which is empty on a fresh turn. DeepSeek V4.1 Flash filled
+`question_quote` with the user message on every condition, so
+validation raised "Answer context must match the pending clarification
+question", `apply_entry_task_context` answered with the safe
+completion "I could not safely update the task conditions. Please
+restate the current task and its required conditions.", and NO tool
+ever executed — even though the model DID emit correct tool calls.
+Diagnosed via `OPENMINION_LLM_DEBUG=1` traces
+(`.openminion/traces/llm/openai-*.jsonl`) + reproducing the validator
+call directly. Fix: agent instructions now say a task_update must
+contain ONLY operation/expected_revision/user_quote/objective/
+set_conditions (key + quote) and NEVER question_quote — a weaker
+"leave out question_quote" phrasing was IGNORED twice; the explicit
+field allow-list is what worked. Same patch without question_quote
+validates (repro in /tmp/task-update-repro2.py). Lesson: when the
+agent returns that safe-completion sentence, the tools never ran —
+check the task_update, not the model.
+
+Also: a turn has a 300s brain time budget (TIME_EXHAUSTED). The
+verdict-sb-2 verdict turn hit it AFTER write_verdict succeeded, so
+the evidence file was complete but the agent's final text was the
+timeout message. Slow backends (SandBase ~25s/LLM call through the
+loop) can hit this on the 3rd agent; the artifact still lands.
