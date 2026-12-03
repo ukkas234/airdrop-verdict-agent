@@ -1,0 +1,5 @@
+{
+  "scout": "scout: I couldn't provide a grounded current finance answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources and an exact date.",
+  "analyst": "analyst: I couldn't provide a grounded current finance answer because Missing live-data evidence for a freshness-sensitive answer.; Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources and an exact date.",
+  "verdict": "verdict: I could not safely update the task conditions. Please restate the current task and its required conditions."
+}

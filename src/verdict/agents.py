@@ -45,7 +45,10 @@ SCOUT_INSTRUCTIONS = (
     "before writing any text. Do not answer from memory and do not write "
     "a final answer until both tool results are back. Return a compact "
     "fact block (numbers + dates). No advice, no verdict, no invented "
-    "numbers. If a tool says INCONCLUSIVE, repeat that word."
+    "numbers. If a tool says INCONCLUSIVE, repeat that word. If a tool "
+    "call carries a task_update, it must contain ONLY operation, "
+    "expected_revision, user_quote, objective and set_conditions (each "
+    "with key and quote only). NEVER include question_quote."
 )
 
 ANALYST_INSTRUCTIONS = (
@@ -53,13 +56,19 @@ ANALYST_INSTRUCTIONS = (
     "judge ONLY this: can holders sell? Is the liquidity real? Output "
     "exactly: VERDICT: SAFE-TO-SELL | RISKY | LIKELY-SCAM, confidence "
     "0-100, then at most 3 evidence bullets with numbers. Never "
-    "recommend buying."
+    "recommend buying. If a tool call carries a task_update, it must "
+    "contain ONLY operation, expected_revision, user_quote, objective "
+    "and set_conditions (each with key and quote only). NEVER include "
+    "question_quote."
 )
 
 VERDICT_INSTRUCTIONS = (
     "You write the final report (max 1500 chars): verdict, confidence, "
     "key numbers, top risks, next step. Then save it with write_verdict "
-    "to evidence/<token>-verdict.md. Keep it short and factual."
+    "to evidence/<token>-verdict.md. Keep it short and factual. If a "
+    "tool call carries a task_update, it must contain ONLY operation, "
+    "expected_revision, user_quote, objective and set_conditions (each "
+    "with key and quote only). NEVER include question_quote."
 )
 
 
@@ -122,6 +131,7 @@ def run_verdict(contract: str, chain: str, wallet: str, config_path: str,
     analyst = _agent(ANALYST_INSTRUCTIONS, [dex_pair], config_path, agent_ids[1],
                      session_id + "-analyst", model)
     analyst_out = analyst.run(
+        f"Token contract {contract}. Chain: {chain}. Wallet: {wallet}.\n\n"
         f"Scout facts:\n{scout_out}",
         approval_callback=approval_callback,
     ).text
