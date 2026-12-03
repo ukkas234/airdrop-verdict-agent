@@ -1,0 +1,27 @@
+# Narasi demo Airdrop Verdict (~2 menit, Bahasa Indonesia)
+# Tiap baris = 1 klip TTS (maks 12 kata). VoiceStudio Charon, speed 0.8.
+# Shot 1 (0:00-0:15) — The problem
+Airdrop masuk sendiri ke wallet saya.
+Lima juta token OVRA, tanpa saya minta.
+Bisa dijual, atau ini jebakan?
+# Shot 2 (0:15-0:45) — Scout
+Scout, agen pertama, cek data live dari DexScreener.
+Likuiditas cuma lima ribu seratus tujuh puluh tujuh dolar.
+Market cap delapan ribu tiga ratus tujuh puluh lima.
+Volume dua puluh empat jam, seratus empat puluh lima ribu dolar.
+Tiga ribu lima puluh delapan beli, lima ratus tujuh puluh tujuh jual.
+# Shot 3 (0:45-1:15) — Analyst + risks
+Analyst cek ulang angkanya, lalu kasih verdict.
+RISKY, confidence delapan puluh lima.
+Volume dua puluh delapan kali lipat likuiditas, itu churn, bukan kedalaman.
+Enam jam terakhir, empat beli, nol jual.
+Tape beli saja, bukan exit yang berfungsi.
+Pair baru dua belas jam, dan chain-nya tidak cocok.
+# Shot 4 (1:15-1:45) — Verdict + approval
+Agen terakhir menulis laporannya ke file evidence.
+Lima risiko utama, dan langkah berikut: hold, jangan beli.
+Semua angka bisa dicek ulang dari sumber live.
+# Shot 5 (1:45-2:00) — Cost
+Seluruh demo jalan di DeepSeek gratis lewat SandBase.
+Nol dolar, tanpa kartu.
+Dipakai karena kuota OpenRouter habis hari ini.

@@ -9,14 +9,16 @@ written report. Record terminal + agent output; no slides.
    that arrived uninvited. "Airdrop masuk sendiri — bisa dijual, atau
    jebakan?"
 2. **(0:15–0:45) Scout.** Run the CLI. Show `dex_pair` returning live
-   numbers: liquidity $5,416, 577 sells in 24h. "Penjualan jalan — bukan
-   honeypot."
-3. **(0:45–1:15) Analyst + risks.** Show the verdict: RISKY, confidence,
-   3 evidence bullets — thin liquidity, top-10 hold 70%, Li.Fi deny-list.
-4. **(1:15–1:45) Verdict + approval.** The agent asks to write
-   `evidence/ovra-verdict.md`. Approve on camera; show the file.
-5. **(1:45–2:00) Cost.** "Seluruh demo jalan di model gratis OpenRouter
-   `:free` — $0. Total 5 LLM calls dari jatah 50/hari."
+   numbers: liquidity $5,177, mcap $8,375, 24h volume $145,695,
+   3,058 buys / 577 sells. "Penjualan jalan — tapi likuiditas tipis."
+3. **(0:45–1:15) Analyst + risks.** Show the verdict: RISKY, confidence
+   85, 3 evidence bullets — volume 28× liquidity, buy-only tape
+   (last 6h: 4 buys / 0 sells), chain mismatch elysium vs hyper-evm.
+4. **(1:15–1:45) Verdict + approval.** The agent writes
+   `evidence/sandbase-verdict.md`. Show the file: 5 top risks + next
+   step (hold, no buy).
+5. **(1:45–2:00) Cost.** "Seluruh demo jalan di DeepSeek gratis via
+   SandBase — $0. Dipakai karena kuota OpenRouter habis hari ini."
 
 ## Run command
 

@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1280px;height:720px;background:#0b0e14;color:#e6edf3;font-family:'DejaVu Sans',sans-serif;overflow:hidden;cursor:none}
+.scene{position:absolute;inset:0;padding:56px 64px;opacity:0}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes fadeOut{to{opacity:0}}
+.kicker{color:#8b949e;font-size:22px;letter-spacing:3px;text-transform:uppercase;margin-bottom:18px}
+h1{font-size:64px;line-height:1.08}
+.big{font-size:88px;font-weight:700;line-height:1.05}
+.red{color:#f85149}.green{color:#3fb950}.amber{color:#d29922}.mut{color:#8b949e}
+.term{background:#11161f;border:1px solid #30363d;border-radius:12px;padding:26px 30px;font-family:'DejaVu Sans Mono',monospace;font-size:26px;line-height:1.55}
+.term .hd{color:#8b949e;font-size:20px;margin-bottom:12px}
+.rev{opacity:0}
+.sub{position:absolute;left:0;right:0;bottom:0;padding:18px 64px 26px;font-size:30px;line-height:1.3;text-align:center;color:#fff;background:rgba(0,0,0,.72);opacity:0;z-index:50}
+.bullet{font-size:30px;line-height:1.5;margin-top:14px}
+.bullet b{color:#f85149}
+.file{font-family:'DejaVu Sans Mono',monospace;font-size:24px;line-height:1.6}
+.file .fn{color:#79c0ff;font-size:22px;margin-bottom:14px}
+.center{text-align:center}
+</style></head><body>
+<section class="scene" style="animation:fadeIn .45s ease 3.00s forwards,fadeOut .45s ease 12.42s forwards">
+<div class="kicker">Cortensor #5 &middot; Airdrop Verdict</div>
+<h1>Airdrop masuk sendiri.<br>Bisa dijual, atau jebakan?</h1>
+<div class="big green" style="margin-top:28px">5.000.000 $OVRA</div>
+<div class="mut" style="font-size:24px;margin-top:14px;font-family:'DejaVu Sans Mono',monospace">0xeeded0dc8fed5635ae3088e5524ddf18d85d5f32 &middot; HyperEVM<br>wallet 0xf19b&hellip;e06</div></section>
+<section class="scene" style="animation:fadeIn .45s ease 13.42s forwards,fadeOut .45s ease 36.82s forwards">
+<div class="kicker">Scout &middot; data live dari DexScreener</div>
+<div class="term"><div class="hd">$ python -m verdict.run 0xeeded0&hellip;5f32 --chain hyper-evm</div>
+<div class="rev" style="animation:fadeIn .35s ease 13.42s forwards">price <b class="green">$0.000008502</b> &middot; liquidity <b class="amber">$5,177.17</b></div>
+<div class="rev" style="animation:fadeIn .35s ease 18.11s forwards">mcap <b>$8,375</b> &middot; 24h volume <b>$145,695.30</b></div>
+<div class="rev" style="animation:fadeIn .35s ease 22.75s forwards">24h txns: <b class="green">3,058 buys</b> / <b class="red">577 sells</b> &middot; pair age ~12h</div>
+<div class="rev" style="animation:fadeIn .35s ease 26.75s forwards">wallet balance: <b class="amber">INCONCLUSIVE</b> (RPC returned empty)</div>
+<div class="rev" style="animation:fadeIn .35s ease 31.90s forwards"><span class="mut">retrieved 2026-12-03 14:22 WIB &middot; pair created 2026-12-02</span></div>
+</div></section>
+<section class="scene" style="animation:fadeIn .45s ease 37.82s forwards,fadeOut .45s ease 61.96s forwards">
+<div class="kicker">Analyst &middot; cek ulang angka Scout</div>
+<div class="big red rev" style="animation:fadeIn .35s ease 37.82s forwards">VERDICT: RISKY</div>
+<div class="rev" style="font-size:34px;margin-top:10px;animation:fadeIn .35s ease 41.63s forwards">confidence: <b>85</b> / 100</div>
+<div class="bullet rev" style="animation:fadeIn .35s ease 45.22s forwards"><b>&bull;</b> Volume <b>28&times;</b> likuiditas ($145,695 vs $5,177) &mdash; churn, bukan depth</div>
+<div class="bullet rev" style="animation:fadeIn .35s ease 51.13s forwards"><b>&bull;</b> Buy-only tape: 6 jam terakhir <b>4 beli / 0 jual</b></div>
+<div class="bullet rev" style="animation:fadeIn .35s ease 58.20s forwards"><b>&bull;</b> Chain mismatch: pair bilang <b>elysium</b>, bukan hyper-evm</div>
+</section>
+<section class="scene" style="animation:fadeIn .45s ease 62.96s forwards,fadeOut .45s ease 74.89s forwards">
+<div class="kicker">Verdict &middot; laporan tertulis</div>
+<div class="file"><div class="fn">evidence/sandbase-verdict.md</div>
+<div class="rev" style="animation:fadeIn .35s ease 62.96s forwards">1. Depth near-zero &mdash; ratusan dolar gerakkan harga<br>2. No functioning exit &mdash; buy-only tape</div>
+<div class="rev" style="animation:fadeIn .35s ease 67.04s forwards">3. Chain mismatch &mdash; token marketable belum terkonfirmasi<br>4. Wallet balance INCONCLUSIVE (RPC gagal)</div>
+<div class="rev" style="animation:fadeIn .35s ease 71.61s forwards">5. Tanpa verifikasi explorer / holder / supply<br><br><span class="amber">Next step: Hold &mdash; no buy side.</span></div>
+</div></section>
+<section class="scene center" style="animation:fadeIn .45s ease 75.89s forwards,fadeOut .45s ease 86.58s forwards">
+<div class="kicker">Biaya demo</div>
+<div class="big green rev" style="animation:fadeIn .35s ease 75.89s forwards">$0</div>
+<div class="rev" style="font-size:32px;margin-top:16px;animation:fadeIn .35s ease 75.89s forwards">DeepSeek V4.1 Flash via SandBase &mdash; gratis, tanpa kartu</div>
+<div class="mut rev" style="font-size:26px;margin-top:14px;animation:fadeIn .35s ease 82.91s forwards">OpenRouter: kuota 50/hari habis &mdash; reset besok 07:00 WIB</div>
+<div class="mut" style="font-size:22px;margin-top:44px">Airdrop Verdict &middot; Cortensor Hackathon #5</div>
+</section>
+<div class="sub" style="animation:fadeIn .25s ease 3.00s forwards,fadeOut .25s ease 5.75s forwards">Airdrop masuk sendiri ke wallet saya.</div>
+<div class="sub" style="animation:fadeIn .25s ease 6.15s forwards,fadeOut .25s ease 9.35s forwards">Lima juta token OVRA, tanpa saya minta.</div>
+<div class="sub" style="animation:fadeIn .25s ease 9.75s forwards,fadeOut .25s ease 12.42s forwards">Bisa dijual, atau ini jebakan?</div>
+<div class="sub" style="animation:fadeIn .25s ease 13.42s forwards,fadeOut .25s ease 17.71s forwards">Scout, agen pertama, cek data live dari DexScreener.</div>
+<div class="sub" style="animation:fadeIn .25s ease 18.11s forwards,fadeOut .25s ease 22.35s forwards">Likuiditas cuma lima ribu seratus tujuh puluh tujuh dolar.</div>
+<div class="sub" style="animation:fadeIn .25s ease 22.75s forwards,fadeOut .25s ease 26.35s forwards">Market cap delapan ribu tiga ratus tujuh puluh lima.</div>
+<div class="sub" style="animation:fadeIn .25s ease 26.75s forwards,fadeOut .25s ease 31.50s forwards">Volume dua puluh empat jam, seratus empat puluh lima ribu dolar.</div>
+<div class="sub" style="animation:fadeIn .25s ease 31.90s forwards,fadeOut .25s ease 36.82s forwards">Tiga ribu lima puluh delapan beli, lima ratus tujuh puluh tujuh jual.</div>
+<div class="sub" style="animation:fadeIn .25s ease 37.82s forwards,fadeOut .25s ease 41.23s forwards">Analyst cek ulang angkanya, lalu kasih verdict.</div>
+<div class="sub" style="animation:fadeIn .25s ease 41.63s forwards,fadeOut .25s ease 44.82s forwards">RISKY, confidence delapan puluh lima.</div>
+<div class="sub" style="animation:fadeIn .25s ease 45.22s forwards,fadeOut .25s ease 50.73s forwards">Volume dua puluh delapan kali lipat likuiditas, itu churn, bukan kedalaman.</div>
+<div class="sub" style="animation:fadeIn .25s ease 51.13s forwards,fadeOut .25s ease 54.36s forwards">Enam jam terakhir, empat beli, nol jual.</div>
+<div class="sub" style="animation:fadeIn .25s ease 54.76s forwards,fadeOut .25s ease 57.80s forwards">Tape beli saja, bukan exit yang berfungsi.</div>
+<div class="sub" style="animation:fadeIn .25s ease 58.20s forwards,fadeOut .25s ease 61.96s forwards">Pair baru dua belas jam, dan chain-nya tidak cocok.</div>
+<div class="sub" style="animation:fadeIn .25s ease 62.96s forwards,fadeOut .25s ease 66.64s forwards">Agen terakhir menulis laporannya ke file evidence.</div>
+<div class="sub" style="animation:fadeIn .25s ease 67.04s forwards,fadeOut .25s ease 71.21s forwards">Lima risiko utama, dan langkah berikut: hold, jangan beli.</div>
+<div class="sub" style="animation:fadeIn .25s ease 71.61s forwards,fadeOut .25s ease 74.89s forwards">Semua angka bisa dicek ulang dari sumber live.</div>
+<div class="sub" style="animation:fadeIn .25s ease 75.89s forwards,fadeOut .25s ease 79.88s forwards">Seluruh demo jalan di DeepSeek gratis lewat SandBase.</div>
+<div class="sub" style="animation:fadeIn .25s ease 80.28s forwards,fadeOut .25s ease 82.51s forwards">Nol dolar, tanpa kartu.</div>
+<div class="sub" style="animation:fadeIn .25s ease 82.91s forwards,fadeOut .25s ease 86.58s forwards">Dipakai karena kuota OpenRouter habis hari ini.</div>
+</body></html>
