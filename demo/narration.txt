@@ -1,27 +1,27 @@
-# Narasi demo Airdrop Verdict (~2 menit, Bahasa Indonesia)
-# Tiap baris = 1 klip TTS (maks 12 kata). VoiceStudio Charon, speed 0.8.
-# Shot 1 (0:00-0:15) — The problem
-Airdrop masuk sendiri ke wallet saya.
-Lima juta token OVRA, tanpa saya minta.
-Bisa dijual, atau ini jebakan?
-# Shot 2 (0:15-0:45) — Scout
-Scout, agen pertama, cek data live dari DexScreener.
-Likuiditas cuma lima ribu seratus tujuh puluh tujuh dolar.
-Market cap delapan ribu tiga ratus tujuh puluh lima.
-Volume dua puluh empat jam, seratus empat puluh lima ribu dolar.
-Tiga ribu lima puluh delapan beli, lima ratus tujuh puluh tujuh jual.
-# Shot 3 (0:45-1:15) — Analyst + risks
-Analyst cek ulang angkanya, lalu kasih verdict.
-RISKY, confidence delapan puluh lima.
-Volume dua puluh delapan kali lipat likuiditas, itu churn, bukan kedalaman.
-Enam jam terakhir, empat beli, nol jual.
-Tape beli saja, bukan exit yang berfungsi.
-Pair baru dua belas jam, dan chain-nya tidak cocok.
-# Shot 4 (1:15-1:45) — Verdict + approval
-Agen terakhir menulis laporannya ke file evidence.
-Lima risiko utama, dan langkah berikut: hold, jangan beli.
-Semua angka bisa dicek ulang dari sumber live.
-# Shot 5 (1:45-2:00) — Cost
-Seluruh demo jalan di DeepSeek gratis lewat SandBase.
-Nol dolar, tanpa kartu.
-Dipakai karena kuota OpenRouter habis hari ini.
+# Demo narration — Airdrop Verdict (~100s, English)
+# Each line = 1 TTS clip. Piper en_US-lessac-medium.
+# Shot 1 (0:02-0:15) — The problem
+Five million O-V-R-A tokens landed in my wallet, uninvited.
+Five million tokens I never asked for.
+Can I sell them, or is this a trap?
+# Shot 2 (0:17-0:41) — Scout
+The scout, the first agent, checks live data from DexScreener.
+Liquidity: only five thousand, one hundred seventy-seven dollars.
+Market cap: eight thousand, three hundred seventy-five dollars.
+Twenty-four-hour volume: one hundred forty-five thousand dollars.
+Three thousand fifty-eight buys, five hundred seventy-seven sells.
+# Shot 3 (0:43-0:70) — Analyst + risks
+The analyst double-checks the numbers, then gives its verdict.
+Risky. Confidence: eighty-five out of one hundred.
+Volume is twenty-eight times the liquidity. That is churn, not depth.
+In the last six hours: four buys, zero sells.
+A buy-only tape is not a working exit.
+The pair is twelve hours old, and the chain does not match.
+# Shot 4 (0:72-0:85) — Verdict + approval
+The final agent writes its report to the evidence file.
+Five key risks. Next step: hold. Do not buy.
+Every number can be re-checked against live sources.
+# Shot 5 (0:87-1:40) — Cost
+The verdict is written down, with every number traceable.
+This whole demo cost zero dollars. No paid API, no card.
+Try it on any airdrop. The code is on GitHub.
