@@ -1,1 +1,58 @@
-{"agents":{"analyst":{"default_channel":"console","name":"analyst","provider":"openrouter"},"scout":{"default_channel":"console","name":"scout","provider":"openrouter"},"scout-cortensor":{"default_channel":"console","name":"scout-cortensor","provider":"cortensor-portal"},"verdict":{"default_channel":"console","name":"verdict","provider":"openrouter"}},"default_agent":"scout","providers":{"cortensor-portal":{"api_key_env":"CORTENSOR_API_KEY","model":"oss-20b"},"openrouter":{"api_key_env":"OPENROUTER_API_KEY","model":"nvidia/nemotron-3-ultra-550b-a55b:free"}},"runtime":{"chat_turn_timeout_seconds":600}}
+{
+  "agents": {
+    "analyst": {
+      "default_channel": "console",
+      "name": "analyst",
+      "provider": "openrouter"
+    },
+    "scout": {
+      "default_channel": "console",
+      "name": "scout",
+      "provider": "openrouter"
+    },
+    "scout-cortensor": {
+      "default_channel": "console",
+      "name": "scout-cortensor",
+      "provider": "cortensor-portal"
+    },
+    "verdict": {
+      "default_channel": "console",
+      "name": "verdict",
+      "provider": "openrouter"
+    },
+    "scout-sandbase": {
+      "default_channel": "console",
+      "name": "scout-sandbase",
+      "provider": "openai"
+    },
+    "analyst-sandbase": {
+      "default_channel": "console",
+      "name": "analyst-sandbase",
+      "provider": "openai"
+    },
+    "verdict-sandbase": {
+      "default_channel": "console",
+      "name": "verdict-sandbase",
+      "provider": "openai"
+    }
+  },
+  "default_agent": "scout",
+  "providers": {
+    "cortensor-portal": {
+      "api_key_env": "CORTENSOR_API_KEY",
+      "model": "oss-20b"
+    },
+    "openrouter": {
+      "api_key_env": "OPENROUTER_API_KEY",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free"
+    },
+    "openai": {
+      "api_key_env": "SANDBASE_API_KEY",
+      "base_url": "https://api.sandbase.ai/v1",
+      "model": "deepseek/deepseek-v4.1-flash:free"
+    }
+  },
+  "runtime": {
+    "chat_turn_timeout_seconds": 600
+  }
+}

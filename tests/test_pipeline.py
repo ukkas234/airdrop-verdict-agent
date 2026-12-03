@@ -53,6 +53,21 @@ class TestConfig(unittest.TestCase):
         timeout = cfg.get("runtime", {}).get("chat_turn_timeout_seconds", 90)
         self.assertGreaterEqual(timeout, 300)
 
+    def test_sandbase_fallback_provider(self):
+        # Free fallback when OpenRouter's 50/day quota is out: the
+        # "openai" provider points at SandBase's OpenAI-compatible
+        # endpoint, and the *-sandbase agent profiles use it.
+        with open(os.path.join(PROJECT, "agents.json")) as fh:
+            cfg = json.load(fh)
+        provider = cfg["providers"]["openai"]
+        self.assertEqual(provider["base_url"], "https://api.sandbase.ai/v1")
+        self.assertEqual(provider["api_key_env"], "SANDBASE_API_KEY")
+        self.assertTrue(provider["model"].endswith(":free"))
+        for role in ("scout", "analyst", "verdict"):
+            agent = cfg["agents"][role + "-sandbase"]
+            self.assertEqual(agent["provider"], "openai")
+            self.assertEqual(agent["default_channel"], "console")
+
 
 class TestConstruction(unittest.TestCase):
     def test_agents_construct(self):

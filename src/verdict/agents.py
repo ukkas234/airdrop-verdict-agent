@@ -21,6 +21,16 @@ from .tools import dex_pair, wallet_balance, write_verdict
 
 FREE_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
+# Fallback backend: DeepSeek V4.1 Flash via SandBase's OpenAI-compatible
+# endpoint ($0, 1M ctx, 30 req/min Bronze). OpenMinion's "openai"
+# provider takes a base_url, and the SandBase credential's placement is
+# bearer_header, so the surrogate swap fires on the Bearer token. (The
+# same trick does NOT work for Gemini: its credential placement is
+# x-goog-api-key, but the /v1beta/openai/ endpoint demands a Bearer
+# Authorization header.) Used when OpenRouter's free daily quota (50/day)
+# is exhausted — same agent, same tools, different provider profile.
+SANDBASE_MODEL = "deepseek/deepseek-v4.1-flash:free"
+
 # Scout uses a model with reliable native tool calling: the Nemotron
 # reasoning model answers finance questions in plain text instead of
 # calling tools, and OpenMinion's freshness verifier then replaces
@@ -72,7 +82,8 @@ def _agent(instructions: str, tools: list, config_path: str, agent_id: str,
 def run_verdict(contract: str, chain: str, wallet: str, config_path: str,
                 model: str | None = None, auto_approve: bool = False,
                 session_id: str = "verdict-1",
-                scout_model: str | None = SCOUT_MODEL) -> dict:
+                scout_model: str | None = SCOUT_MODEL,
+                agent_ids: tuple[str, str, str] = ("scout", "analyst", "verdict")) -> dict:
     """Run Scout -> Analyst -> Verdict sequentially. Returns the three
     raw texts plus the write result. approval_callback prompts on stdin
     unless auto_approve is set (demo/CI only; the write only touches
@@ -84,6 +95,10 @@ def run_verdict(contract: str, chain: str, wallet: str, config_path: str,
     has no live-data evidence, and OpenMinion's freshness verifier
     replaces its answer with a refusal. The re-check is also honest —
     the judge verifies the scout's numbers independently.
+
+    agent_ids selects the provider profile: ("scout", "analyst",
+    "verdict") for OpenRouter, ("scout-sandbase", "analyst-sandbase",
+    "verdict-sandbase") for the free SandBase/DeepSeek fallback.
     """
     import sys
 
@@ -98,13 +113,13 @@ def run_verdict(contract: str, chain: str, wallet: str, config_path: str,
         return input("Approve? [y/N] ").strip().lower() == "y"
 
     scout = _agent(SCOUT_INSTRUCTIONS, [dex_pair, wallet_balance],
-                   config_path, "scout", session_id + "-scout", scout_model)
+                   config_path, agent_ids[0], session_id + "-scout", scout_model)
     scout_out = scout.run(
         f"Token contract {contract}. Chain: {chain}. Wallet: {wallet}.",
         approval_callback=approval_callback,
     ).text
 
-    analyst = _agent(ANALYST_INSTRUCTIONS, [dex_pair], config_path, "analyst",
+    analyst = _agent(ANALYST_INSTRUCTIONS, [dex_pair], config_path, agent_ids[1],
                      session_id + "-analyst", model)
     analyst_out = analyst.run(
         f"Scout facts:\n{scout_out}",
@@ -112,7 +127,7 @@ def run_verdict(contract: str, chain: str, wallet: str, config_path: str,
     ).text
 
     verdict = _agent(VERDICT_INSTRUCTIONS, [write_verdict],
-                     config_path, "verdict", session_id + "-verdict", model)
+                     config_path, agent_ids[2], session_id + "-verdict", model)
     verdict_out = verdict.run(
         f"Analyst judgement:\n{analyst_out}\n\nScout facts:\n{scout_out}",
         approval_callback=approval_callback,
