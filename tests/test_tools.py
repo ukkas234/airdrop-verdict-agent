@@ -19,6 +19,14 @@ OVRA = "0xeeded0dc8fed5635ae3088e5524ddf18d85d5f32"
 SAND = "0xbbba073c31bf03b8acf7c28ef0738decf3695683"
 PAYOUT = "0xf19b7b82f67dea9c4b104bc6f1bfb79195506e06"
 
+
+def _out(result):
+    """Tools return dicts (structured evidence for OpenMinion's
+    freshness verifier); accept a JSON string too, for robustness."""
+    if isinstance(result, dict):
+        return result
+    return json.loads(result)
+
 DEX_FIXTURE = {
     "pairs": [
         {
@@ -59,18 +67,20 @@ class TestDexPair(unittest.TestCase):
         body = json.dumps(DEX_FIXTURE).encode()
         with patch("verdict.tools.urllib.request.urlopen",
                    return_value=FakeResp(body)):
-            out = json.loads(dex_pair(OVRA))
+            out = _out(dex_pair(OVRA))
         self.assertEqual(out["chain"], "elysium")
         self.assertEqual(out["liquidity_usd"], 5416.1)
         self.assertEqual(out["txns_24h"], {"buys": 3054, "sells": 577})
         self.assertEqual(out["other_pairs"], 1)
+        self.assertIn("retrieved_at", out)
 
     def test_no_pairs(self):
         body = json.dumps({"pairs": []}).encode()
         with patch("verdict.tools.urllib.request.urlopen",
                    return_value=FakeResp(body)):
-            out = json.loads(dex_pair(OVRA))
+            out = _out(dex_pair(OVRA))
         self.assertEqual(out["pairs_found"], 0)
+        self.assertIn("retrieved_at", out)
 
 
 class TestWalletBalance(unittest.TestCase):
@@ -84,32 +94,35 @@ class TestWalletBalance(unittest.TestCase):
         dec = "0x" + format(18, "064x")
         with patch("verdict.tools.urllib.request.urlopen",
                    side_effect=[self._rpc(bal), self._rpc(dec)]):
-            out = json.loads(wallet_balance("polygon", SAND, PAYOUT))
+            out = _out(wallet_balance("polygon", SAND, PAYOUT))
         self.assertAlmostEqual(out["balance"], 740.08, places=2)
         self.assertEqual(out["decimals"], 18)
+        self.assertIn("retrieved_at", out)
 
     def test_inconclusive_on_empty_rpc(self):
         with patch("verdict.tools.urllib.request.urlopen",
                    return_value=self._rpc("0x")):
-            out = json.loads(wallet_balance("hyper-evm", OVRA, PAYOUT))
+            out = _out(wallet_balance("hyper-evm", OVRA, PAYOUT))
         self.assertEqual(out["balance"], "INCONCLUSIVE")
+        self.assertIn("retrieved_at", out)
 
     def test_unknown_chain(self):
-        out = json.loads(wallet_balance("solana", SAND, PAYOUT))
+        out = _out(wallet_balance("solana", SAND, PAYOUT))
         self.assertIn("error", out)
 
 
 class TestWriteVerdict(unittest.TestCase):
     def test_refuses_escape(self):
-        self.assertTrue(write_verdict("# x", "../evil.md").startswith("REFUSED"))
-        self.assertTrue(write_verdict("# x", "/tmp/evil.md").startswith("REFUSED"))
-        self.assertTrue(write_verdict("# x", "note.txt").startswith("REFUSED"))
+        self.assertEqual(write_verdict("# x", "../evil.md")["status"], "REFUSED")
+        self.assertEqual(write_verdict("# x", "/tmp/evil.md")["status"], "REFUSED")
+        self.assertEqual(write_verdict("# x", "note.txt")["status"], "REFUSED")
 
     def test_writes_inside_evidence(self):
         import verdict.tools as t
         with patch.object(t, "EVIDENCE_DIR", "/tmp/verdict-evidence-test"):
             res = write_verdict("# test verdict\n", "test-verdict.md")
-        self.assertTrue(res.startswith("WROTE"))
+        self.assertEqual(res["status"], "WROTE")
+        self.assertIn("written_at", res)
         with open("/tmp/verdict-evidence-test/test-verdict.md") as fh:
             self.assertEqual(fh.read(), "# test verdict\n")
 
@@ -118,7 +131,7 @@ class TestWriteVerdict(unittest.TestCase):
                      "live smoke test (needs network, no key)")
 class TestLiveSmoke(unittest.TestCase):
     def test_dex_pair_live_ovra(self):
-        out = json.loads(dex_pair(OVRA))
+        out = _out(dex_pair(OVRA))
         self.assertGreater(out["liquidity_usd"], 0)
         self.assertGreaterEqual(out["txns_24h"]["sells"], 500)
 
@@ -130,7 +143,7 @@ class TestLiveSmoke(unittest.TestCase):
         import time
         seen = set()
         for _ in range(3):
-            out = json.loads(wallet_balance("polygon", SAND, PAYOUT))
+            out = _out(wallet_balance("polygon", SAND, PAYOUT))
             seen.add(str(out["balance"]))
             if out["balance"] == 0.0:
                 return

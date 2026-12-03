@@ -21,19 +21,29 @@ from .tools import dex_pair, wallet_balance, write_verdict
 
 FREE_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
+# Scout uses a model with reliable native tool calling: the Nemotron
+# reasoning model answers finance questions in plain text instead of
+# calling tools, and OpenMinion's freshness verifier then replaces
+# the answer with a refusal (no tool outputs = no live-data evidence).
+# (scaledown/toolcall:free was tried and rejected: it 400s on the
+# classifier calls OpenMinion makes without a tools array.)
+# The analyst and verdict keep Nemotron for judgment/reasoning.
+SCOUT_MODEL = "google/gemma-4-31b-it:free"
+
 SCOUT_INSTRUCTIONS = (
-    "You are a scout. Given a token contract, chain and wallet, gather "
-    "facts ONLY: call dex_pair for the market, then wallet_balance for "
-    "the wallet. Return a compact fact block (numbers + dates). No "
-    "advice, no verdict, no invented numbers. If a tool says "
-    "INCONCLUSIVE, repeat that word."
+    "You are a scout. You MUST call dex_pair FIRST, then wallet_balance, "
+    "before writing any text. Do not answer from memory and do not write "
+    "a final answer until both tool results are back. Return a compact "
+    "fact block (numbers + dates). No advice, no verdict, no invented "
+    "numbers. If a tool says INCONCLUSIVE, repeat that word."
 )
 
 ANALYST_INSTRUCTIONS = (
-    "You are an analyst. Given the scout's facts, judge ONLY this: can "
-    "holders sell? Is the liquidity real? Output exactly: VERDICT: "
-    "SAFE-TO-SELL | RISKY | LIKELY-SCAM, confidence 0-100, then at most "
-    "3 evidence bullets with numbers. Never recommend buying."
+    "You are an analyst. First re-check the numbers with dex_pair, then "
+    "judge ONLY this: can holders sell? Is the liquidity real? Output "
+    "exactly: VERDICT: SAFE-TO-SELL | RISKY | LIKELY-SCAM, confidence "
+    "0-100, then at most 3 evidence bullets with numbers. Never "
+    "recommend buying."
 )
 
 VERDICT_INSTRUCTIONS = (
@@ -61,36 +71,48 @@ def _agent(instructions: str, tools: list, config_path: str, agent_id: str,
 
 def run_verdict(contract: str, chain: str, wallet: str, config_path: str,
                 model: str | None = None, auto_approve: bool = False,
-                session_id: str = "verdict-1") -> dict:
+                session_id: str = "verdict-1",
+                scout_model: str | None = SCOUT_MODEL) -> dict:
     """Run Scout -> Analyst -> Verdict sequentially. Returns the three
     raw texts plus the write result. approval_callback prompts on stdin
     unless auto_approve is set (demo/CI only; the write only touches
-    the local evidence/ directory)."""
+    the local evidence/ directory). Each agent gets its own session
+    (session_id + "-scout"/"-analyst"/"-verdict"): OpenMinion binds a
+    session to one agent and rejects a second agent reusing it.
+
+    The analyst carries dex_pair on purpose: a turn with no tool calls
+    has no live-data evidence, and OpenMinion's freshness verifier
+    replaces its answer with a refusal. The re-check is also honest —
+    the judge verifies the scout's numbers independently.
+    """
     import sys
 
-    def approval_callback(request) -> bool:
+    def approval_callback(tool_name, args=None, approval_id=None) -> bool:
+        # OpenMinion calls this as approval_callback(tool_name, args,
+        # approval_id) — 3 positional args. (A 1-arg form crashes the
+        # live gateway run; the echo unit tests never hit this path.)
         if auto_approve:
-            print(f"[auto-approve] {getattr(request, 'tool_name', 'tool')}", file=sys.stderr)
+            print(f"[auto-approve] {tool_name}", file=sys.stderr)
             return True
-        print(f"\nApproval requested: {request}", file=sys.stderr)
+        print(f"\nApproval requested: {tool_name} {args}", file=sys.stderr)
         return input("Approve? [y/N] ").strip().lower() == "y"
 
     scout = _agent(SCOUT_INSTRUCTIONS, [dex_pair, wallet_balance],
-                   config_path, "scout", session_id, model)
+                   config_path, "scout", session_id + "-scout", scout_model)
     scout_out = scout.run(
         f"Token contract {contract}. Chain: {chain}. Wallet: {wallet}.",
         approval_callback=approval_callback,
     ).text
 
-    analyst = _agent(ANALYST_INSTRUCTIONS, [], config_path, "analyst",
-                     session_id, model)
+    analyst = _agent(ANALYST_INSTRUCTIONS, [dex_pair], config_path, "analyst",
+                     session_id + "-analyst", model)
     analyst_out = analyst.run(
         f"Scout facts:\n{scout_out}",
         approval_callback=approval_callback,
     ).text
 
     verdict = _agent(VERDICT_INSTRUCTIONS, [write_verdict],
-                     config_path, "verdict", session_id, model)
+                     config_path, "verdict", session_id + "-verdict", model)
     verdict_out = verdict.run(
         f"Analyst judgement:\n{analyst_out}\n\nScout facts:\n{scout_out}",
         approval_callback=approval_callback,

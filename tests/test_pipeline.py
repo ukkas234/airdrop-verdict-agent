@@ -34,6 +34,25 @@ class TestConfig(unittest.TestCase):
         self.assertIn("analyst", cfg["agents"])
         self.assertIn("verdict", cfg["agents"])
 
+    def test_agents_default_channel_console(self):
+        # Regression: without default_channel the in-process Agent.run()
+        # resolves channel "" and the gateway denies the turn with
+        # "inbound authenticity denied (reason=invalid_channel)".
+        # The CLI's `config init` sets default_channel="console"; our
+        # agents.json must carry the same value.
+        with open(os.path.join(PROJECT, "agents.json")) as fh:
+            cfg = json.load(fh)
+        for agent_id, agent in cfg["agents"].items():
+            self.assertEqual(agent.get("default_channel"), "console", agent_id)
+
+    def test_runtime_turn_timeout_fits_slow_free_model(self):
+        # The free Nemotron reasoning model is slow; the default 90 s
+        # turn timeout kills the Scout mid-turn (TurnTimeoutError).
+        with open(os.path.join(PROJECT, "agents.json")) as fh:
+            cfg = json.load(fh)
+        timeout = cfg.get("runtime", {}).get("chat_turn_timeout_seconds", 90)
+        self.assertGreaterEqual(timeout, 300)
+
 
 class TestConstruction(unittest.TestCase):
     def test_agents_construct(self):

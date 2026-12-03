@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from verdict.agents import FREE_MODEL, run_verdict  # noqa: E402
+from verdict.agents import FREE_MODEL, SCOUT_MODEL, run_verdict  # noqa: E402
 
 
 def main() -> int:
@@ -31,6 +31,8 @@ def main() -> int:
     ap.add_argument("--wallet", default="", help="wallet holding the airdrop")
     ap.add_argument("--model", default=FREE_MODEL,
                     help="OpenRouter model id (default: free Nemotron 3 Ultra)")
+    ap.add_argument("--scout-model", default=SCOUT_MODEL,
+                    help="OpenRouter model id for the scout (default: free toolcall specialist)")
     ap.add_argument("--config", default="agents.json")
     ap.add_argument("--auto-approve", action="store_true",
                     help="auto-approve the evidence-file write (demo/CI only)")
@@ -46,7 +48,7 @@ def main() -> int:
     out = run_verdict(
         args.contract, args.chain, args.wallet or "(not given)",
         config_path=args.config, model=args.model,
-        auto_approve=args.auto_approve,
+        auto_approve=args.auto_approve, scout_model=args.scout_model,
     )
     print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0
